@@ -1,10 +1,10 @@
 # LAST ZONE — identidad del jugador y lobby 2.5D
 
-Esta entrega consolida `lz-player-entry.html` sin modificar ni reemplazar `index.html`, el panel administrativo existente. La página usa los recursos visuales que ya estaban en el repositorio, mantiene una escena 16:9 contenida sin recortes, conserva la URL y la clave pública de Supabase y añade identidad persistente y lobby 2.5D.
+Esta entrega consolida `lz-player-entry.html` sin modificar ni reemplazar `index.html`, el panel administrativo existente. La página abre siempre con una pantalla Android horizontal de acceso que solo contiene el título y los tres botones de cuenta; el lobby y la identidad permanecen bloqueados hasta una acción explícita del jugador.
 
 ## Archivos nuevos
 
-- `lz-player-entry.html`: entrada horizontal 16:9 para jugadores, sin interfaz vertical ni aviso de giro, con Google, Facebook y acceso de invitado mediante Supabase OAuth/Anonymous Auth. La identidad editable se solicita automáticamente solo al crear/recuperar un invitado sin nombre; las cuentas de proveedor pueden completarla desde el lobby.
+- `lz-player-entry.html`: entrada horizontal 16:9 para jugadores, sin interfaz vertical ni aviso de giro, con pantalla inicial obligatoria de Google, Facebook e invitado. Las sesiones guardadas se inspeccionan silenciosamente, pero no saltan la pantalla inicial; la cuenta invitada solo se recupera cuando el usuario pulsa el botón de invitado.
 - `www/index.html`: copia sincronizada para la shell de Capacitor.
 - `supabase/migrations/20261202_player_profiles_identity.sql`: añade `player_name`, unicidad sin distinguir mayúsculas/minúsculas, función segura de disponibilidad, RLS y actualización automática de `updated_at`.
 - `android/`: proyecto Capacitor generado; la actividad principal declara `android:screenOrientation="landscape"`.
@@ -29,14 +29,16 @@ La página no afirma que Google, Anonymous Auth o la migración estén activos: 
 ## Flujo de cuenta
 
 - La primera pantalla muestra únicamente `Continuar con Google`, `Continuar con Facebook` y `Jugar como invitado`.
+- La pantalla inicial no muestra nombre, UUID, lobby, panel de jugador ni textos técnicos. El HUD queda oculto mediante una capa de acceso hasta que comienza un flujo.
 - Google y Facebook usan `signInWithOAuth`; Supabase conserva la sesión en el navegador y recupera el perfil existente.
 - Invitado usa `signInAnonymously`. Solo después de seleccionar esta opción se abre automáticamente la pantalla de nombre cuando el perfil no tiene `player_name`.
+- Una sesión anónima ya existente no crea otra cuenta: al pulsar de nuevo `Jugar como invitado`, se recupera la sesión y su UUID.
 - Cuando el usuario invitado pulsa `Vincular invitado con Google`, la página usa `linkIdentity`. Supabase conserva el UUID de la identidad anónima y se vuelve a verificar `player_profiles`.
 - Una cuenta Google/Facebook sin nombre no queda bloqueada en la pantalla inicial: entra a su sesión y puede completar el nombre mediante `Entrar al lobby` o `Cambiar nombre`.
 - El acceso de invitado no se convierte en una cuenta Google hasta que el proveedor y las políticas de Supabase estén correctamente configurados.
 
 ## Verificación de esta fase
 
-- Validado: los tres botones iniciales, llamada OAuth explícita para `google` y `facebook`, identidad automática solo para invitados, JavaScript embebido con `node --check`, copias `lz-player-entry.html` y `www/index.html` idénticas, `cap sync android` correcto y `index.html` administrativo sin cambios.
+- Validado: la primera capa visible contiene exactamente el título y tres botones; una sesión recuperada no llama a `showSession()` ni abre el nombre durante `init()`; OAuth conserva un marcador de retorno iniciado por el usuario; los tres botones y la ruta de invitado están conectados; JavaScript embebido con `node --check`, copias `lz-player-entry.html` y `www/index.html` idénticas, `cap sync android` correcto y `index.html` administrativo sin cambios.
 - Pendiente de dispositivo: no se ejecutó una prueba real de OAuth/Anonymous Auth en Android ni se pudo generar el APK en este entorno porque solo está instalado el runtime Java (`java`) y falta `javac`.
 - El lobby visual es una base 2.5D optimizada, no el juego final: el servidor de partidas, matchmaking y el modo Battle Royale 3D aún no están implementados.
