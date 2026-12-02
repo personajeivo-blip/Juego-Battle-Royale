@@ -1,11 +1,13 @@
-# LAST ZONE — nueva entrada del jugador
+# LAST ZONE — identidad del jugador y lobby 2.5D
 
-Esta entrega consolida `lz-player-entry.html` sin modificar ni reemplazar `index.html`, el panel administrativo existente. La página usa los recursos visuales que ya estaban en el repositorio, mantiene una composición horizontal y conserva la URL y la clave pública de Supabase que ya utilizaba el proyecto.
+Esta entrega consolida `lz-player-entry.html` sin modificar ni reemplazar `index.html`, el panel administrativo existente. La página usa los recursos visuales que ya estaban en el repositorio, mantiene una escena 16:9 contenida sin recortes, conserva la URL y la clave pública de Supabase y añade identidad persistente y lobby 2.5D.
 
 ## Archivos nuevos
 
-- `lz-player-entry.html`: entrada horizontal para jugadores, sin interfaz vertical ni aviso de giro, con OAuth con Google, acceso de invitado con Anonymous Auth, recuperación de sesión, vinculación mediante `linkIdentity` y base funcional del lobby.
-- `www/index.html`: copia sincronizada para la futura shell de Capacitor.
+- `lz-player-entry.html`: entrada horizontal 16:9 para jugadores, sin interfaz vertical ni aviso de giro, con OAuth con Google, acceso de invitado con Anonymous Auth, recuperación de sesión, identidad editable y lobby 2.5D con personaje táctico CSS preparado para sustituirse por un modelo 3D.
+- `www/index.html`: copia sincronizada para la shell de Capacitor.
+- `supabase/migrations/20261202_player_profiles_identity.sql`: añade `player_name`, unicidad sin distinguir mayúsculas/minúsculas, función segura de disponibilidad, RLS y actualización automática de `updated_at`.
+- `android/`: proyecto Capacitor generado; la actividad principal declara `android:screenOrientation="landscape"`.
 - `capacitor.config.json`: configuración inicial para empaquetar la web completa mediante Capacitor.
 - `package.json`: dependencias y comandos de Capacitor.
 - `docs/ANDROID-CAPACITOR.md`: pasos de preparación de la futura APK.
@@ -16,11 +18,12 @@ No se modificó `index.html`, ningún archivo de administración ni la configura
 
 1. Sube estos archivos al repositorio `personajeivo-blip/Juego-Battle-Royale` sin eliminar los archivos existentes.
 2. Abre directamente `https://personajeivo-blip.github.io/Juego-Battle-Royale/lz-player-entry.html`.
-3. En Supabase, añade exactamente esa URL en `Authentication > URL Configuration > Redirect URLs`.
-4. En `Authentication > Providers`, habilita Google y `Anonymous Sign-Ins`.
-5. En la tabla `player_profiles`, confirma que exista una columna `user_id` de tipo `uuid`, con la política RLS que permita al jugador crear/consultar su propio registro. La entrada no usa `service_role`.
+3. En Supabase, ejecuta `supabase/migrations/20261202_player_profiles_identity.sql` en el SQL Editor.
+4. Añade exactamente esa URL en `Authentication > URL Configuration > Redirect URLs`.
+5. En `Authentication > Providers`, habilita Google y `Anonymous Sign-Ins`.
+6. La entrada no usa `service_role`; las operaciones de perfil dependen de las políticas RLS de la migración.
 
-La página no afirma que Google o Anonymous Auth estén activos: si Supabase no los tiene habilitados, muestra un error explicativo y no presenta un éxito falso. La escritura de `player_profiles` usa `user_id` con `upsert` idempotente; si RLS o el esquema no permiten la operación, el estado lo comunica como error de guardado.
+La página no afirma que Google, Anonymous Auth o la migración estén activos: si Supabase no los tiene habilitados, muestra un error explicativo y no presenta un éxito falso. La escritura de `player_profiles` usa `user_id` con `upsert` idempotente; el nombre se valida en cliente, se comprueba mediante la función segura y queda protegido por el índice único.
 
 ## Flujo de cuenta
 
@@ -29,6 +32,8 @@ La página no afirma que Google o Anonymous Auth estén activos: si Supabase no 
 - Cuando el usuario invitado pulsa `Vincular invitado con Google`, la página usa `linkIdentity`. Supabase conserva el UUID de la identidad anónima y se vuelve a verificar `player_profiles`.
 - El acceso de invitado no se convierte en una cuenta Google hasta que el proveedor y las políticas de Supabase estén correctamente configurados.
 
-## Próxima etapa
+## Verificación de esta fase
 
-El lobby visual incluido es deliberadamente una base, no el juego final. La siguiente implementación debe crear el perfil editable y la sala de espera sobre tablas y políticas RLS definidas, y después añadir matchmaking. El servidor de partidas y el modo Battle Royale 3D aún no están implementados.
+- Validado: JavaScript embebido con `node --check`, copias `lz-player-entry.html` y `www/index.html` idénticas, `cap sync android` correcto y `index.html` administrativo sin cambios.
+- Pendiente de dispositivo: no se ejecutó una prueba real de OAuth/Anonymous Auth en Android ni se pudo generar el APK en este entorno porque solo está instalado el runtime Java (`java`) y falta `javac`.
+- El lobby visual es una base 2.5D optimizada, no el juego final: el servidor de partidas, matchmaking y el modo Battle Royale 3D aún no están implementados.
