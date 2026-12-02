@@ -1,0 +1,8 @@
+{
+  "appId": "com.lastzone.battleroyale",
+  "appName": "LAST ZONE",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
