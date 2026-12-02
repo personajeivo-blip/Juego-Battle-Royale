@@ -1,10 +1,10 @@
 # LAST ZONE — identidad del jugador y lobby 2.5D
 
-Esta entrega consolida `lz-player-entry.html` sin modificar ni reemplazar `index.html`, el panel administrativo existente. La página abre siempre con una pantalla Android horizontal de acceso que solo contiene el título y los tres botones de cuenta; el lobby y la identidad permanecen bloqueados hasta una acción explícita del jugador.
+Esta entrega consolida `lz-player-entry.html` sin modificar ni reemplazar `index.html`, el panel administrativo existente. La página abre siempre con una pantalla Android horizontal de acceso que solo contiene el título y los tres botones de cuenta; el lobby y la identidad permanecen bloqueados hasta una acción explícita del jugador. Se eliminó por completo la escena 3D y se sustituyó por una interfaz plana, ligera y táctil.
 
 ## Archivos nuevos
 
-- `lz-player-entry.html`: entrada horizontal 16:9 para jugadores, sin interfaz vertical ni aviso de giro, con pantalla inicial obligatoria de Google, Facebook e invitado. Las sesiones guardadas se inspeccionan silenciosamente, pero no saltan la pantalla inicial; la cuenta invitada solo se recupera cuando el usuario pulsa el botón de invitado.
+- `lz-player-entry.html`: entrada horizontal 16:9 para jugadores, sin interfaz vertical ni aviso de giro, con pantalla inicial obligatoria de Google, Facebook e invitado. Las sesiones guardadas se inspeccionan silenciosamente, pero no saltan la pantalla inicial; la cuenta invitada solo se recupera cuando el usuario pulsa el botón de invitado. La pantalla de nombre usa un campo móvil editable con selección, foco y desplazamiento al aparecer el teclado.
 - `www/index.html`: copia sincronizada para la shell de Capacitor.
 - `supabase/migrations/20261202_player_profiles_identity.sql`: añade `player_name`, unicidad sin distinguir mayúsculas/minúsculas, función segura de disponibilidad, RLS y actualización automática de `updated_at`.
 - `android/`: proyecto Capacitor generado; la actividad principal declara `android:screenOrientation="landscape"`.
@@ -41,4 +41,4 @@ La página no afirma que Google, Anonymous Auth o la migración estén activos: 
 
 - Validado: la primera capa visible contiene exactamente el título y tres botones; una sesión recuperada no llama a `showSession()` ni abre el nombre durante `init()`; OAuth conserva un marcador de retorno iniciado por el usuario; los tres botones y la ruta de invitado están conectados; JavaScript embebido con `node --check`, copias `lz-player-entry.html` y `www/index.html` idénticas, `cap sync android` correcto y `index.html` administrativo sin cambios.
 - Pendiente de dispositivo: no se ejecutó una prueba real de OAuth/Anonymous Auth en Android ni se pudo generar el APK en este entorno porque solo está instalado el runtime Java (`java`) y falta `javac`.
-- El lobby visual es una base 2.5D optimizada, no el juego final: el servidor de partidas, matchmaking y el modo Battle Royale 3D aún no están implementados.
+- El lobby actual es una interfaz plana y ligera; se eliminó completamente el 3D por solicitud de diseño. El servidor de partidas, matchmaking y el modo Battle Royale aún no están implementados.
