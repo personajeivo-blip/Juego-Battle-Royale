@@ -1,6 +1,6 @@
 # LAST ZONE — identidad del jugador y lobby 2.5D
 
-Esta entrega consolida `lz-player-entry.html` sin modificar ni reemplazar `index.html`, el panel administrativo existente. La página abre siempre con una pantalla Android horizontal de acceso que solo contiene el título y los tres botones de cuenta; el lobby y la identidad permanecen bloqueados hasta una acción explícita del jugador. Se eliminó por completo la escena 3D y se sustituyó por una interfaz plana, ligera y táctil.
+Esta entrega consolida `lz-player-entry.html` sin modificar ni reemplazar `index.html`, el panel administrativo existente. La página abre siempre con una pantalla Android horizontal de acceso que solo contiene el título y los tres botones de cuenta; el lobby y la identidad permanecen bloqueados hasta una acción explícita del jugador. Se eliminó por completo la escena 3D y se sustituyó por una interfaz plana, ligera y táctil. El viewport vertical usa toda la pantalla como fallback, mientras que el viewport horizontal conserva la composición 16:9.
 
 ## Archivos nuevos
 
@@ -33,12 +33,13 @@ La página no afirma que Google, Anonymous Auth o la migración estén activos: 
 - Google y Facebook usan `signInWithOAuth`; Supabase conserva la sesión en el navegador y recupera el perfil existente.
 - Invitado usa `signInAnonymously`. Solo después de seleccionar esta opción se abre automáticamente la pantalla de nombre cuando el perfil no tiene `player_name`.
 - Una sesión anónima ya existente no crea otra cuenta: al pulsar de nuevo `Jugar como invitado`, se recupera la sesión y su UUID.
+- En navegadores compatibles, el primer toque intenta activar `requestFullscreen()` y `screen.orientation.lock('landscape')`. La APK mantiene `android:screenOrientation="landscape"` en el manifiesto nativo.
 - Cuando el usuario invitado pulsa `Vincular invitado con Google`, la página usa `linkIdentity`. Supabase conserva el UUID de la identidad anónima y se vuelve a verificar `player_profiles`.
 - Una cuenta Google/Facebook sin nombre no queda bloqueada en la pantalla inicial: entra a su sesión y puede completar el nombre mediante `Entrar al lobby` o `Cambiar nombre`.
 - El acceso de invitado no se convierte en una cuenta Google hasta que el proveedor y las políticas de Supabase estén correctamente configurados.
 
 ## Verificación de esta fase
 
-- Validado: la primera capa visible contiene exactamente el título y tres botones; una sesión recuperada no llama a `showSession()` ni abre el nombre durante `init()`; OAuth conserva un marcador de retorno iniciado por el usuario; los tres botones y la ruta de invitado están conectados; JavaScript embebido con `node --check`, copias `lz-player-entry.html` y `www/index.html` idénticas, `cap sync android` correcto y `index.html` administrativo sin cambios.
-- Pendiente de dispositivo: no se ejecutó una prueba real de OAuth/Anonymous Auth en Android ni se pudo generar el APK en este entorno porque solo está instalado el runtime Java (`java`) y falta `javac`.
+- Validado: viewport base con `100svh`, composición 16:9 solo en landscape, lobby en dos columnas también en pantallas estrechas, campo de nombre editable con `visualViewport`, bloqueo de orientación compatible, errores de Supabase conservando el detalle real, permiso `GRANT UPDATE` en la migración, JavaScript embebido con `node --check`, copias `lz-player-entry.html` y `www/index.html` idénticas, `cap sync android` correcto y `index.html` administrativo sin cambios.
+- Pendiente de dispositivo: no se ejecutó una prueba física de OAuth/Anonymous Auth ni de teclado Android en este entorno, y no se pudo generar el APK porque solo está instalado el runtime Java (`java`) y falta `javac`.
 - El lobby actual es una interfaz plana y ligera; se eliminó completamente el 3D por solicitud de diseño. El servidor de partidas, matchmaking y el modo Battle Royale aún no están implementados.

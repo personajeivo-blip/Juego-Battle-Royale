@@ -15,7 +15,7 @@ create or replace function public.is_player_name_available(candidate text)
 returns boolean
 language sql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 stable
 as $$
   select not exists (
@@ -27,6 +27,10 @@ $$;
 
 revoke all on function public.is_player_name_available(text) from public;
 grant execute on function public.is_player_name_available(text) to anon, authenticated;
+
+-- El permiso de tabla no sustituye RLS: la política de UPDATE inferior
+-- mantiene la escritura limitada al perfil cuyo user_id coincide con auth.uid().
+grant update on table public.player_profiles to authenticated;
 
 -- Mantener el acceso de cada jugador limitado a su propio perfil.
 alter table public.player_profiles enable row level security;
