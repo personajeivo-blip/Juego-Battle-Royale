@@ -2,7 +2,7 @@
 
 ## Estado actual
 
-La web debe ser funcional primero. `lz-player-entry.html` sigue siendo la fuente de la entrada del jugador y usa los mismos servicios de Supabase que GitHub Pages. No se incluye una APK vacía: el proyecto Android se genera después de validar la web y los proveedores de autenticación.
+La web debe ser funcional primero. `lz-player-entry.html` es la entrada de jugador para GitHub Pages y `www/index.html` es su copia sincronizada para Capacitor. No se incluye una APK vacía: el proyecto Android se genera después de validar la web y los proveedores de autenticación.
 
 ## Preparación local
 
@@ -15,7 +15,7 @@ npx cap sync android
 npx cap open android
 ```
 
-La configuración usa el identificador `com.lastzone.battleroyale`, el nombre `LAST ZONE` y empaqueta el contenido web del repositorio. Antes de compilar se debe revisar que el archivo de entrada usado por la navegación de la aplicación sea `lz-player-entry.html`, o convertirlo en la ruta inicial de la futura shell de juego sin tocar `index.html`.
+La configuración usa el identificador `com.lastzone.battleroyale`, el nombre `LAST ZONE` y empaqueta `www`. La interfaz está diseñada únicamente en horizontal; después de `npx cap add android`, declara `android:screenOrientation="landscape"` en la actividad principal de `android/app/src/main/AndroidManifest.xml`. No añadas una pantalla vertical y no modifiques `index.html`, que es el panel administrativo.
 
 ## Autenticación dentro de APK
 
