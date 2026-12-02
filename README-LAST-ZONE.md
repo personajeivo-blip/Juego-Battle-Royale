@@ -4,7 +4,7 @@ Esta entrega consolida `lz-player-entry.html` sin modificar ni reemplazar `index
 
 ## Archivos nuevos
 
-- `lz-player-entry.html`: entrada horizontal 16:9 para jugadores, sin interfaz vertical ni aviso de giro, con OAuth con Google, acceso de invitado con Anonymous Auth, recuperación de sesión, identidad editable y lobby 2.5D con personaje táctico CSS preparado para sustituirse por un modelo 3D.
+- `lz-player-entry.html`: entrada horizontal 16:9 para jugadores, sin interfaz vertical ni aviso de giro, con Google, Facebook y acceso de invitado mediante Supabase OAuth/Anonymous Auth. La identidad editable se solicita automáticamente solo al crear/recuperar un invitado sin nombre; las cuentas de proveedor pueden completarla desde el lobby.
 - `www/index.html`: copia sincronizada para la shell de Capacitor.
 - `supabase/migrations/20261202_player_profiles_identity.sql`: añade `player_name`, unicidad sin distinguir mayúsculas/minúsculas, función segura de disponibilidad, RLS y actualización automática de `updated_at`.
 - `android/`: proyecto Capacitor generado; la actividad principal declara `android:screenOrientation="landscape"`.
@@ -21,19 +21,22 @@ No se modificó `index.html`, ningún archivo de administración ni la configura
 3. En Supabase, ejecuta `supabase/migrations/20261202_player_profiles_identity.sql` en el SQL Editor.
 4. Añade exactamente esa URL en `Authentication > URL Configuration > Redirect URLs`.
 5. En `Authentication > Providers`, habilita Google y `Anonymous Sign-Ins`.
-6. La entrada no usa `service_role`; las operaciones de perfil dependen de las políticas RLS de la migración.
+6. Para Facebook, crea una app en Meta, configura su OAuth redirect URI de Supabase y añade las credenciales en `Authentication > Providers > Facebook`. Si no se configura, LAST ZONE muestra el error de proveedor y no simula un acceso correcto.
+7. La entrada no usa `service_role`; las operaciones de perfil dependen de las políticas RLS de la migración.
 
 La página no afirma que Google, Anonymous Auth o la migración estén activos: si Supabase no los tiene habilitados, muestra un error explicativo y no presenta un éxito falso. La escritura de `player_profiles` usa `user_id` con `upsert` idempotente; el nombre se valida en cliente, se comprueba mediante la función segura y queda protegido por el índice único.
 
 ## Flujo de cuenta
 
-- Google usa `signInWithOAuth` y Supabase conserva la sesión en el navegador.
-- Invitado usa `signInAnonymously`.
+- La primera pantalla muestra únicamente `Continuar con Google`, `Continuar con Facebook` y `Jugar como invitado`.
+- Google y Facebook usan `signInWithOAuth`; Supabase conserva la sesión en el navegador y recupera el perfil existente.
+- Invitado usa `signInAnonymously`. Solo después de seleccionar esta opción se abre automáticamente la pantalla de nombre cuando el perfil no tiene `player_name`.
 - Cuando el usuario invitado pulsa `Vincular invitado con Google`, la página usa `linkIdentity`. Supabase conserva el UUID de la identidad anónima y se vuelve a verificar `player_profiles`.
+- Una cuenta Google/Facebook sin nombre no queda bloqueada en la pantalla inicial: entra a su sesión y puede completar el nombre mediante `Entrar al lobby` o `Cambiar nombre`.
 - El acceso de invitado no se convierte en una cuenta Google hasta que el proveedor y las políticas de Supabase estén correctamente configurados.
 
 ## Verificación de esta fase
 
-- Validado: JavaScript embebido con `node --check`, copias `lz-player-entry.html` y `www/index.html` idénticas, `cap sync android` correcto y `index.html` administrativo sin cambios.
+- Validado: los tres botones iniciales, llamada OAuth explícita para `google` y `facebook`, identidad automática solo para invitados, JavaScript embebido con `node --check`, copias `lz-player-entry.html` y `www/index.html` idénticas, `cap sync android` correcto y `index.html` administrativo sin cambios.
 - Pendiente de dispositivo: no se ejecutó una prueba real de OAuth/Anonymous Auth en Android ni se pudo generar el APK en este entorno porque solo está instalado el runtime Java (`java`) y falta `javac`.
 - El lobby visual es una base 2.5D optimizada, no el juego final: el servidor de partidas, matchmaking y el modo Battle Royale 3D aún no están implementados.
